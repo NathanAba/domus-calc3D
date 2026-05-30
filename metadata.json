@@ -1,0 +1,6 @@
+{
+  "name": "Calculadora de Impressão 3D",
+  "description": "Calculadora completa para orçamento e gestão de custo de impressos 3D com controle de estoque de filamentos e histórico de pedidos.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

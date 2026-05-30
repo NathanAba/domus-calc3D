@@ -1,0 +1,112 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Safety Net: Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Helper to validate user settings
+    function isValidUserSettings(data) {
+      return data.userId == request.auth.uid &&
+             (data.get('email', '') is string) &&
+             (data.get('consumo_watts', '') is string) &&
+             (data.get('custo_kwh', '') is string) &&
+             (data.get('valor_impressora', '') is string) &&
+             (data.get('vida_util_horas', '') is string) &&
+             (data.get('custo_filamento_padrao', '') is string) &&
+             (data.get('lucro_minimo_projeto', '') is string) &&
+             (data.get('valor_mao_obra', '') is string);
+    }
+
+    // Helper to validate filaments
+    function isValidFilament(data) {
+      return data.id is string && isValidId(data.id) &&
+             data.ownerId == request.auth.uid &&
+             data.type is string && data.type.size() <= 50 &&
+             data.colorName is string && data.colorName.size() <= 50 &&
+             data.colorHex is string && data.colorHex.size() <= 10 &&
+             data.initialWeight is string &&
+             data.currentWeight is string &&
+             data.cost is string;
+    }
+
+    // Helper to validate projects
+    function isValidProject(data) {
+      return data.id is string && isValidId(data.id) &&
+             data.ownerId == request.auth.uid &&
+             data.nome is string && data.nome.size() <= 100 &&
+             data.quantidade_pecas is string &&
+             data.gramas_filamento is string &&
+             data.horas_impressao is string &&
+             data.tempo_acabamento is string &&
+             data.custo_filamento_kg is string &&
+             data.margem_lucro_percentual is string &&
+             data.falha_risco_percentual is string &&
+             data.venda_realizada is bool &&
+             data.finalPrice is number &&
+             data.totalCost is number;
+    }
+
+    // Match rules
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUserSettings(incoming());
+      allow update: if isOwner(userId) && isValidUserSettings(incoming()) && (
+        incoming().diff(existing()).affectedKeys().hasAny([
+          'consumo_watts', 'custo_kwh', 'valor_impressora', 'vida_util_horas', 
+          'custo_filamento_padrao', 'lucro_minimo_projeto', 'valor_mao_obra', 'email'
+        ])
+      );
+      allow delete: if isOwner(userId);
+
+      // Subcollections
+      match /filaments/{filamentId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(filamentId) && isValidFilament(incoming());
+        allow update: if isOwner(userId) && isValidId(filamentId) && isValidFilament(incoming()) && (
+          incoming().diff(existing()).affectedKeys().hasAny([
+            'type', 'colorName', 'colorHex', 'initialWeight', 'currentWeight', 'cost'
+          ])
+        );
+        allow delete: if isOwner(userId) && isValidId(filamentId);
+      }
+
+      match /projects/{projectId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(projectId) && isValidProject(incoming());
+        allow update: if isOwner(userId) && isValidId(projectId) && isValidProject(incoming()) && (
+          incoming().diff(existing()).affectedKeys().hasAny([
+            'nome', 'nome_cliente', 'quantidade_pecas', 'gramas_filamento', 'horas_impressao',
+            'tempo_acabamento', 'custo_filamento_kg', 'custo_outros', 'custo_embalagem',
+            'margem_lucro_percentual', 'falha_risco_percentual', 'venda_realizada', 
+            'finalPrice', 'totalCost', 'date'
+          ])
+        );
+        allow delete: if isOwner(userId) && isValidId(projectId);
+      }
+    }
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "entities": {
+    "userSettings": {
+      "title": "UserSettings",
+      "description": "User profile with configuration and global settings",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "consumo_watts": { "type": "string" },
+        "custo_kwh": { "type": "string" },
+        "valor_impressora": { "type": "string" },
+        "vida_util_horas": { "type": "string" },
+        "custo_filamento_padrao": { "type": "string" },
+        "lucro_minimo_projeto": { "type": "string" },
+        "valor_mao_obra": { "type": "string" }
+      },
+      "required": ["userId"]
+    },
+    "filament": {
+      "title": "Filament",
+      "description": "Indicates a filament spool in the inventory",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "type": { "type": "string" },
+        "colorName": { "type": "string" },
+        "colorHex": { "type": "string" },
+        "initialWeight": { "type": "string" },
+        "currentWeight": { "type": "string" },
+        "cost": { "type": "string" },
+        "purchaseDate": { "type": "string" }
+      },
+      "required": ["id", "ownerId", "type", "colorName", "colorHex", "initialWeight", "currentWeight", "cost"]
+    },
+    "project": {
+      "title": "Project",
+      "description": "Represents a completed or estimated 3D printing project",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "nome": { "type": "string" },
+        "nome_cliente": { "type": "string" },
+        "quantidade_pecas": { "type": "string" },
+        "gramas_filamento": { "type": "string" },
+        "horas_impressao": { "type": "string" },
+        "tempo_acabamento": { "type": "string" },
+        "custo_filamento_kg": { "type": "string" },
+        "custo_outros": { "type": "string" },
+        "custo_embalagem": { "type": "string" },
+        "margem_lucro_percentual": { "type": "string" },
+        "falha_risco_percentual": { "type": "string" },
+        "venda_realizada": { "type": "boolean" },
+        "finalPrice": { "type": "number" },
+        "totalCost": { "type": "number" },
+        "date": { "type": "string" }
+      },
+      "required": [
+        "id", "ownerId", "nome", "quantidade_pecas", "gramas_filamento", "horas_impressao", 
+        "tempo_acabamento", "custo_filamento_kg", "margem_lucro_percentual", "falha_risco_percentual", 
+        "venda_realizada", "finalPrice", "totalCost"
+      ]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "userSettings",
+      "description": "Indicates user configuration"
+    },
+    "users/{userId}/filaments/{filamentId}": {
+      "schema": "filament",
+      "description": "Details about a filament spool for the user"
+    },
+    "users/{userId}/projects/{projectId}": {
+      "schema": "project",
+      "description": "User projects and printing calculations"
+    }
+  }
+}
